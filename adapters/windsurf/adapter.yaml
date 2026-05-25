@@ -1,0 +1,64 @@
+id: windsurf
+version: "1.0"
+description: "Windsurf adapter — renders canonical assets into .windsurfrules (single concatenated file)"
+
+# Output paths
+output:
+  rules_file: ".windsurfrules"
+  # Note: Windsurf uses a single file, not a directory
+  # All global instructions + agents + key skills are concatenated into one file
+
+# File extensions  
+extensions:
+  output: ""   # single file, no extension needed for individual assets
+
+# Templates
+templates:
+  rules: "templates/rules.tpl"
+
+# Rendering strategy
+rendering:
+  # All content merged into one .windsurfrules file
+  # Order: global instructions → agents → key skills
+  strategy: concatenate
+  separator: "\n\n---\n\n"
+  max_tokens_per_section: 2000   # trim long agents to stay within Windsurf context window
+
+# Platform capabilities
+capabilities:
+  streaming: true
+  tool_use: true
+  slash_commands: false
+  always_on_instructions: true   # .windsurfrules is always loaded
+  per_file_instructions: false
+  image_input: true
+  model_selection: true
+
+# Known gaps vs canonical
+gaps:
+  - "Single file limit — all instructions, agents, and skills compete for context window"
+  - "No agent routing — all content is always active"
+  - "Cannot selectively load individual agents or skills"
+  - "Long agents/skills must be trimmed to fit — token budget critical"
+  - "No slash commands, no @mention routing"
+
+# Token budget
+token_budget:
+  total: 8000          # conservative estimate for .windsurfrules
+  global_instructions: 2000
+  per_agent: 800       # trim agents to fit this budget
+  per_skill: 500       # only include most critical skills
+
+# Which agents to include (due to token limits)
+# Full roster from manifest — migrate-agent will trim if over budget
+include_agents: all
+include_skills:
+  - security-rules
+  - how-to-test
+  # Other skills excluded by default — too long for Windsurf context window
+
+# Detection fingerprint
+detection:
+  files:
+    - ".windsurfrules"
+  directories: []

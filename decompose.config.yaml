@@ -1,0 +1,130 @@
+# decompose.config.yaml — Generic Decompose Configuration
+#
+# This file makes decompose-agent portable across projects.
+# Copy to .github/decompose.config.yaml in any new project and edit ONLY this file.
+# The decompose-agent reads this on every invocation. Never hardcode project paths in the agent.
+#
+# If this file does not exist, decompose-agent will ask the user for the minimum values
+# needed to bootstrap an investigation (experiment folder, knowledge sources, limits).
+
+project:
+  name: "{{PROJECT_NAME}}"
+  description: "{{PROJECT_DESC}}"
+
+# ─────────────────────────────────────────────────────────
+# KNOWLEDGE SOURCES
+# Listed in priority order. Agent checks top-to-bottom.
+# ─────────────────────────────────────────────────────────
+knowledge_sources:
+  status:
+    - track/STATUS.md            # what's shipped vs. WIP
+    - track/BUGS.md              # known bugs and resolutions
+    - track/GUIDELINES.md        # coding conventions
+
+  architecture:
+    - graphify-out/GRAPH_REPORT.md   # community structure, god nodes
+    - graphify-out/graph.json        # raw graph (use graphify MCP tools)
+
+  product:
+    - null                           # replace with your product spec files
+    # - finalPlan/PRODUCT_MVP.md
+    # - finalPlan/PRODUCT_PLAN.md
+    # - .github/copilot-instructions.md
+
+  past_experiments:
+    - experiments/                   # prior decompose-agent runs
+    - logs/experiment-events.jsonl   # runtime experiment events (if applicable)
+
+  domain_skills_dir: .github/skills/   # all SKILL.md files become consultable
+
+# ─────────────────────────────────────────────────────────
+# AGENT MEMORY
+# Where the agent writes its own investigation state.
+# ─────────────────────────────────────────────────────────
+agent_memory:
+  root: experiments/decompose/
+  layout:
+    tree:      tree.md           # variable tree (markdown)
+    runs:      runs.jsonl        # one line per leaf experiment execution
+    learnings: learnings.md      # final report, propagated up
+    handoff:   handoff.md        # written when investigation ends with a fix brief
+
+# ─────────────────────────────────────────────────────────
+# HAND-OFF TARGETS
+# When investigation completes, which specialist agent owns the fix?
+# Maps a path/area name → agent name.
+# ─────────────────────────────────────────────────────────
+handoff_targets:
+  default: null          # set to your primary coding agent
+  by_area: {}
+  # Example:
+  # default: api-agent
+  # by_area:
+  #   "services/billing":  billing-agent
+  #   "apps/frontend":     frontend-agent
+
+# ─────────────────────────────────────────────────────────
+# SANDBOX TOOLS
+# Ordered by cost — cheapest first.
+# ─────────────────────────────────────────────────────────
+sandbox_tools:
+  - id: grep
+    type: read_only
+    description: "Search codebase for patterns, routes, function names"
+  - id: curl
+    type: read_only
+    description: "Test HTTP endpoints, verify response shape and status codes"
+  - id: redis-cli
+    type: read_only
+    description: "Inspect Redis keys, TTLs, and cached values"
+  - id: psql
+    type: read_only
+    description: "Query DB rows, verify schema columns, check FK validity"
+  - id: docker-logs
+    type: read_only
+    description: "Inspect container stdout/stderr — last resort for runtime context"
+  - id: playwright
+    type: read_only
+    description: "UI interaction that cannot be triggered via HTTP"
+  - id: run-script
+    type: destructive
+    description: "Run scripts, migrations, container boots — requires user approval"
+
+# ─────────────────────────────────────────────────────────
+# LIMITS
+# Hard safety limits for the agent.
+# ─────────────────────────────────────────────────────────
+limits:
+  max_depth: 3                    # max recursion depth for composite variables
+  max_leaves_per_session: 15      # stop and report if tree grows beyond this
+  max_minutes_per_leaf: 10        # timeout per experiment
+
+# ─────────────────────────────────────────────────────────
+# AUTO-EXECUTE POLICY
+# ─────────────────────────────────────────────────────────
+auto_execute:
+  read_only_tools: true           # run grep/curl/redis-cli/psql without asking
+  destructive_tools: false        # always ask before run-script, docker restart, etc.
+
+# ─────────────────────────────────────────────────────────
+# GRAPHIFY INTEGRATION
+# Two graphs: project graph (code structure) + agent graph (investigation history)
+# ─────────────────────────────────────────────────────────
+graphify:
+  project_graph:
+    path: graphify-out/graph.json
+    report: graphify-out/GRAPH_REPORT.md
+  agent_graph:
+    path: experiments/decompose/.graph/graph.json
+    rebuild_cmd: "python3.12 -m graphify.watch --once experiments/decompose/"
+    rebuild_trigger: phase_g      # rebuild after every investigation (Phase G)
+
+  wiki_queries:
+    - question: "Has this objective been investigated before?"
+      graph: agent
+    - question: "Which files are involved in the blast radius?"
+      graph: project
+    - question: "Are there god nodes involved? What communities do they belong to?"
+      graph: project
+    - question: "Which prior investigations touched these files?"
+      graph: agent

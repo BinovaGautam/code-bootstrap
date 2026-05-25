@@ -1,0 +1,288 @@
+# exportTools — Deployment Manifest
+#
+# Tracks every canonical asset (agents, skills) and its deployment state
+# across all registered platforms. Update this file via migrate-agent — never manually.
+#
+# Checksum comparison: canonical checksum vs deployed checksum reveals DRIFT.
+# Drift = deployed file was edited directly without updating canonical.
+
+version: "1.0"
+schema: "exporttools/v1"
+last_sync: "2026-05-26"
+
+# ─────────────────────────────────────────────────────────
+# PLATFORM REGISTRY
+# ─────────────────────────────────────────────────────────
+platforms:
+  active: github-copilot
+  deployed: [github-copilot]
+  available: [github-copilot, claude-code, cursor, windsurf]
+
+# ─────────────────────────────────────────────────────────
+# AGENTS
+# ─────────────────────────────────────────────────────────
+assets:
+  agents:
+    - id: decompose-agent
+      version: "2.1"
+      portable: true
+      config_file: .github/decompose.config.yaml
+      changelog:
+        - "2.1 (2026-05-26): Two-graph model (project + agent), recursion rules, graph schema"
+        - "2.0 (2026-04-10): Phase A-G lifecycle, handoff.md output"
+        - "1.0 (2026-02-01): Initial decomposition loop"
+      deployed:
+        github-copilot:
+          path: ".github/agents/decompose-agent.agent.md"
+          synced_at: "2026-05-26"
+          drift: false
+        claude-code: null
+        cursor: null
+        windsurf: null
+
+    - id: plan-agent
+      version: "1.3"
+      portable: true
+      config_file: .github/track.config.yaml
+      changelog:
+        - "1.3 (2026-05-26): Generic version — config-driven paths, bootstrap mode"
+        - "1.2 (2026-04-01): Added BUGS.md update step"
+        - "1.1 (2026-03-01): Added BRIEF → APPROVE gate"
+        - "1.0 (2026-02-01): Initial planner"
+      deployed:
+        github-copilot:
+          path: ".github/agents/plan-agent.agent.md"
+          synced_at: "2026-05-26"
+          drift: false
+        claude-code: null
+        cursor: null
+        windsurf: null
+
+    - id: track-agent
+      version: "1.2"
+      portable: true
+      config_file: .github/track.config.yaml
+      changelog:
+        - "1.2 (2026-05-26): Generic version — config-driven paths, no absolute paths"
+        - "1.1 (2026-03-15): Added session log"
+        - "1.0 (2026-02-01): Initial tracker"
+      deployed:
+        github-copilot:
+          path: ".github/agents/track-agent.agent.md"
+          synced_at: "2026-05-26"
+          drift: false
+        claude-code: null
+        cursor: null
+        windsurf: null
+
+    - id: diagnostics-agent
+      version: "1.1"
+      portable: true
+      config_file: .github/track.config.yaml
+      changelog:
+        - "1.1 (2026-05-26): Generic version — log paths via config"
+        - "1.0 (2026-03-01): Initial diagnostics agent"
+      deployed:
+        github-copilot:
+          path: ".github/agents/diagnostics-agent.agent.md"
+          synced_at: "2026-05-26"
+          drift: false
+        claude-code: null
+        cursor: null
+        windsurf: null
+
+    - id: design-agent
+      version: "1.0"
+      portable: true
+      config_file: null
+      changelog:
+        - "1.0 (2026-05-26): Static HTML mockup agent with state switcher pattern"
+      deployed:
+        github-copilot:
+          path: ".github/agents/design-agent.agent.md"
+          synced_at: "2026-05-26"
+          drift: false
+        claude-code: null
+        cursor: null
+        windsurf: null
+
+    - id: devops-agent
+      version: "1.0"
+      portable: true
+      config_file: null
+      changelog:
+        - "1.0 (2026-05-26): Docker + CI/CD + Railway provisioner agent"
+      deployed:
+        github-copilot:
+          path: ".github/agents/devops-agent.agent.md"
+          synced_at: "2026-05-26"
+          drift: false
+        claude-code: null
+        cursor: null
+        windsurf: null
+
+    - id: playwright-agent
+      version: "1.0"
+      portable: true
+      config_file: null
+      changelog:
+        - "1.0 (2026-05-26): Browser automation agent"
+      deployed:
+        github-copilot:
+          path: ".github/agents/playwright-agent.agent.md"
+          synced_at: "2026-05-26"
+          drift: false
+        claude-code: null
+        cursor: null
+        windsurf: null
+
+    - id: test-agent
+      version: "1.0"
+      portable: true
+      config_file: null
+      changelog:
+        - "1.0 (2026-05-26): Test-only quality engineer agent"
+      deployed:
+        github-copilot:
+          path: ".github/agents/test-agent.agent.md"
+          synced_at: "2026-05-26"
+          drift: false
+        claude-code: null
+        cursor: null
+        windsurf: null
+
+  # ─────────────────────────────────────────────────────────
+  # SKILLS
+  # ─────────────────────────────────────────────────────────
+  skills:
+    - id: how-to-test
+      version: "1.0"
+      portable: true
+      token_estimate: 1200
+      deployed:
+        github-copilot:
+          path: ".github/skills/how-to-test/SKILL.md"
+          synced_at: "2026-05-26"
+          drift: false
+        claude-code: null
+        cursor: null
+        windsurf: null
+
+    - id: knowledge-base-check
+      version: "1.0"
+      portable: true
+      token_estimate: 1500
+      deployed:
+        github-copilot:
+          path: ".github/skills/knowledge-base-check/SKILL.md"
+          synced_at: "2026-05-26"
+          drift: false
+        claude-code: null
+        cursor: null
+        windsurf: null
+
+    - id: experiment-runner
+      version: "1.0"
+      portable: true
+      token_estimate: 1100
+      deployed:
+        github-copilot:
+          path: ".github/skills/experiment-runner/SKILL.md"
+          synced_at: "2026-05-26"
+          drift: false
+        claude-code: null
+        cursor: null
+        windsurf: null
+
+    - id: security-rules
+      version: "1.0"
+      portable: true
+      token_estimate: 2500
+      deployed:
+        github-copilot:
+          path: ".github/skills/security-rules/SKILL.md"
+          synced_at: "2026-05-26"
+          drift: false
+        claude-code: null
+        cursor: null
+        windsurf: null
+
+    - id: general-playwright
+      version: "1.0"
+      portable: true
+      token_estimate: 1800
+      deployed:
+        github-copilot:
+          path: ".github/skills/general-playwright/SKILL.md"
+          synced_at: "2026-05-26"
+          drift: false
+        claude-code: null
+        cursor: null
+        windsurf: null
+
+    - id: hosting
+      version: "1.0"
+      portable: true
+      token_estimate: 2000
+      deployed:
+        github-copilot:
+          path: ".github/skills/hosting/SKILL.md"
+          synced_at: "2026-05-26"
+          drift: false
+        claude-code: null
+        cursor: null
+        windsurf: null
+
+    - id: ux-feedback-loop
+      version: "1.0"
+      portable: true
+      token_estimate: 1600
+      deployed:
+        github-copilot:
+          path: ".github/skills/ux-feedback-loop/SKILL.md"
+          synced_at: "2026-05-26"
+          drift: false
+        claude-code: null
+        cursor: null
+        windsurf: null
+
+    - id: design-system
+      version: "1.0"
+      portable: true   # tokens are project-specific; structure is the template
+      token_estimate: 2200
+      note: "Color tokens are project-specific — update canonical/skills/design-system.md per project"
+      deployed:
+        github-copilot:
+          path: ".github/skills/design-system/SKILL.md"
+          synced_at: "2026-05-26"
+          drift: false
+        claude-code: null
+        cursor: null
+        windsurf: null
+
+    - id: design-patterns
+      version: "1.0"
+      portable: true
+      token_estimate: 1800
+      deployed:
+        github-copilot:
+          path: ".github/skills/design-patterns/SKILL.md"
+          synced_at: "2026-05-26"
+          drift: false
+        claude-code: null
+        cursor: null
+        windsurf: null
+
+    - id: update-graph
+      version: "1.0"
+      portable: true
+      token_estimate: 600
+      note: "Python path in body must be updated per machine — see exportTools/canonical/skills/update-graph.md"
+      deployed:
+        github-copilot:
+          path: ".github/skills/update-graph/SKILL.md"
+          synced_at: "2026-05-26"
+          drift: false
+        claude-code: null
+        cursor: null
+        windsurf: null

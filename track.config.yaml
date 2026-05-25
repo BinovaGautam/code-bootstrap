@@ -1,0 +1,100 @@
+# track.config.yaml — Generic Tracker Configuration
+#
+# This file makes plan-agent and track-agent portable across projects.
+# Copy this to .github/track.config.yaml in any new project and fill in the values.
+# Agents read this on every boot to discover project-specific paths and conventions.
+#
+# If this file does not exist, the agents enter BOOTSTRAP mode:
+#   → scan project structure
+#   → ask 3 questions (project name, issue format, issue spec file)
+#   → write this file + scaffold empty track/ directory
+
+project:
+  name: "{{PROJECT_NAME}}"          # e.g. "Agenlly", "MyApp", "InternalTool"
+  description: "{{PROJECT_DESC}}"   # one-line product description
+  root: "."                         # repo root relative path
+
+# ─────────────────────────────────────────────────────────
+# TRACKER FILES
+# All paths relative to repo root.
+# ─────────────────────────────────────────────────────────
+tracker:
+  status_file:    track/STATUS.md       # live Kanban board
+  bugs_file:      track/BUGS.md         # bug log and resolution tracker
+  guidelines_file: track/GUIDELINES.md  # workflow guide, agent/skill/prompt reference
+  issue_specs_file: null                 # full issue spec file (e.g. finalPlan/issues/ISSUES.md)
+                                         # set to null if you don't have one
+
+# ─────────────────────────────────────────────────────────
+# ISSUE NUMBERING
+# ─────────────────────────────────────────────────────────
+issue_numbering:
+  format: "#{n}"          # simple: "#1", "#2"... OR phased: "#{phase}-{n}" → "#I3-1"
+  prefix: ""              # e.g. "I" for Agenlly iterations, "" for simple sequential
+  next_id: 1              # agents auto-increment this after creating issues
+  phased: false           # true = iteration/phase prefix. false = sequential
+
+# ─────────────────────────────────────────────────────────
+# PROMPT NAMING
+# ─────────────────────────────────────────────────────────
+prompts:
+  dir: .github/prompts/
+  format: "p{nn}-{slug}"       # e.g. "p01-auth-setup" → /p01-auth-setup
+  # For phased projects use: "p{phase}{n}-{slug}" → pi3-1-session-container
+
+# ─────────────────────────────────────────────────────────
+# AGENT + SKILL DIRECTORIES
+# ─────────────────────────────────────────────────────────
+agents_dir: .github/agents/
+skills_dir:  .github/skills/
+
+# ─────────────────────────────────────────────────────────
+# GLOBAL INSTRUCTIONS FILE
+# The "always-on" context file for the active AI tool.
+# plan-agent reads this to understand stack rules and monorepo structure.
+# ─────────────────────────────────────────────────────────
+global_instructions_file: .github/copilot-instructions.md   # GitHub Copilot
+# global_instructions_file: CLAUDE.md                       # Claude Code
+# global_instructions_file: .cursor/rules/global.mdc        # Cursor
+
+# ─────────────────────────────────────────────────────────
+# GIT COMMIT MESSAGES
+# ─────────────────────────────────────────────────────────
+git:
+  commit_done:  "feat: complete issue #{id} — {title}"
+  commit_start: "track: start issue #{id} — {title}"
+  commit_plan:  "plan: add {n} issues — {phase_label}"
+  commit_bug_fix: "fix(BUG-{id}): {description}"
+
+# ─────────────────────────────────────────────────────────
+# ACTIVE TEAM ROSTER
+# The agents currently relevant to this project/phase.
+# plan-agent will only show these in briefings.
+# Set to "all" to show everything.
+# ─────────────────────────────────────────────────────────
+active_agents:
+  - decompose-agent
+  - plan-agent
+  - track-agent
+  - diagnostics-agent
+  - design-agent
+  - devops-agent
+  - playwright-agent
+  - test-agent
+  # Add project-specific agents here
+
+# ─────────────────────────────────────────────────────────
+# BUG TRACKING
+# ─────────────────────────────────────────────────────────
+bugs:
+  id_format: "BUG-{nnn}"       # zero-padded 3-digit: BUG-001, BUG-042
+  next_id: 1
+  categories:
+    - Runtime Errors
+    - CORS
+    - Build
+    - Config
+    - UI
+    - Data
+    - Agent Behavior
+  severity_levels: [critical, high, medium, low]

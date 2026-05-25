@@ -1,0 +1,56 @@
+id: cursor
+version: "1.0"
+description: "Cursor adapter — renders canonical assets into .cursor/rules/*.mdc files"
+
+# Output paths
+output:
+  rules_dir: ".cursor/rules"
+  # Legacy single-file location (Cursor pre-0.40)
+  legacy_rules_file: ".cursorrules"
+
+# File extensions
+extensions:
+  agent: ".mdc"     # agent-specific rules
+  skill: ".mdc"     # skill-specific rules
+  global: ".mdc"    # global instructions rule
+
+# Templates
+templates:
+  agent: "templates/rule.mdc.tpl"
+  global: "templates/rule.mdc.tpl"
+
+# How agents are rendered
+agent_registration:
+  # Agents become .cursor/rules/{agent-id}.mdc with alwaysApply: false
+  # Triggered when description matches the context
+  method: rule_file
+  always_apply: false        # agents are opt-in
+
+# How global instructions are rendered
+global_instructions:
+  always_apply: true
+  file: ".cursor/rules/global.mdc"
+
+# Platform capabilities
+capabilities:
+  streaming: true
+  tool_use: true
+  slash_commands: false
+  always_on_instructions: true   # alwaysApply: true rules auto-attach
+  per_file_instructions: true    # globs matching in frontmatter
+  image_input: true
+  model_selection: true
+
+# Known gaps vs canonical
+gaps:
+  - "No native slash command — agents triggered by description match or @rule-name"
+  - "Skills must be inlined in agent .mdc or a separate alwaysApply rule"
+  - "Rule activation depends on description matching — may not activate if description is vague"
+  - "argument-hint not supported — no native agent invocation protocol"
+
+# Detection fingerprint
+detection:
+  files:
+    - ".cursorrules"
+  directories:
+    - ".cursor/rules"

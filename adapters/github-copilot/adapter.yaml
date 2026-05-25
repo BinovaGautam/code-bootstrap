@@ -1,0 +1,59 @@
+id: github-copilot
+version: "1.0"
+description: "GitHub Copilot adapter — renders canonical assets into .github/ structure"
+
+# Output paths
+output:
+  agents_dir: ".github/agents"
+  skills_dir: ".github/skills"
+  prompts_dir: ".github/prompts"
+  global_instructions: ".github/copilot-instructions.md"
+
+# File extensions
+extensions:
+  agent: ".agent.md"
+  skill_file: "SKILL.md"          # always placed at {skills_dir}/{agent-id}/SKILL.md
+  prompt: ".prompt.md"
+  instructions: ".md"
+
+# Template files (relative to this adapter directory)
+templates:
+  agent: "templates/agent.md.tpl"
+  skill: "templates/skill.md.tpl"
+  instructions: "templates/instructions.md.tpl"
+
+# How agents are registered
+agent_registration:
+  # Agents are discovered automatically from .github/agents/*.agent.md
+  # No manifest file needed — Copilot scans the directory
+  method: directory_scan
+
+# How skills are registered
+skill_registration:
+  # Skills declared in copilot-instructions.md <skills> block OR in agent frontmatter
+  # Each skill lives in .github/skills/{skill-id}/SKILL.md
+  method: directory_scan
+  skill_declaration_in: ".github/copilot-instructions.md"
+
+# Platform capabilities
+capabilities:
+  streaming: true
+  tool_use: true
+  slash_commands: false          # agents triggered by @agent-name, not /command
+  always_on_instructions: true   # copilot-instructions.md auto-attached
+  per_file_instructions: true    # .instructions.md support
+  image_input: false
+  model_selection: true
+
+# Known gaps vs canonical
+gaps:
+  - "No slash command support — agents triggered by @name in chat"
+  - "Skills must be explicitly listed in agent frontmatter or copilot-instructions.md"
+  - "No native multi-step workflow state — agents restart each session"
+
+# Detection fingerprint (used by migrate-agent)
+detection:
+  files:
+    - ".github/copilot-instructions.md"
+  directories:
+    - ".github/agents"

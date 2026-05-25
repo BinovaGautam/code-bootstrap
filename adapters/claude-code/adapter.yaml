@@ -1,0 +1,60 @@
+id: claude-code
+version: "1.0"
+description: "Claude Code adapter — renders canonical assets into CLAUDE.md and ~/.claude/commands/"
+
+# Output paths
+output:
+  global_instructions: "CLAUDE.md"
+  commands_dir: "~/.claude/commands"       # user-scoped slash commands
+  project_commands_dir: ".claude/commands" # project-scoped slash commands (Claude Code 1.x+)
+
+# File extensions
+extensions:
+  agent: ".md"          # slash command files
+  skill_file: ".md"
+  instructions: ".md"
+
+# Templates
+templates:
+  agent: "templates/command.md.tpl"
+  instructions: "templates/CLAUDE.md.tpl"
+
+# How agents are rendered
+agent_registration:
+  # Agents become slash commands: /agent-id
+  # User-scoped: ~/.claude/commands/{agent-id}.md
+  # Project-scoped: .claude/commands/{agent-id}.md  
+  method: slash_command
+  invocation_prefix: "/"
+
+# Platform capabilities
+capabilities:
+  streaming: true
+  tool_use: true
+  slash_commands: true           # first-class /command syntax
+  always_on_instructions: true   # CLAUDE.md is always read
+  per_file_instructions: false
+  image_input: true
+  model_selection: false         # model set by Claude Code settings
+
+# Known gaps vs canonical
+gaps:
+  - "Skills cannot be independently loaded — must be inlined in CLAUDE.md or command file"
+  - "No separate skills directory — skill content merged into commands or global instructions"
+  - "Agent frontmatter (tools, model) not supported — tool access controlled by Claude Code settings"
+  - "Agent-to-agent invocation syntax differs — use /agent-name in instructions"
+
+# How to handle skills
+skill_handling:
+  # Claude Code has no native skill concept
+  # Options: 
+  #   inline — embed skill content in CLAUDE.md under a heading
+  #   command — create a /skill-name slash command that prints the skill
+  strategy: inline
+  section_heading: "## Skills"
+
+# Detection fingerprint
+detection:
+  files:
+    - "CLAUDE.md"
+  directories: []
